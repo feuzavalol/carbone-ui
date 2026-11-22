@@ -1,41 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
 import type { Summary } from "../../types/summaryTypes";
-import { useApi } from "../../fetching/helper/useApi";
-import { API_URL } from "../../constants/url";
 import { useAsyncStatus } from "../../fetching/helper/ErrorHandling";
 import { PieChart } from "../../components/PieChart";
 import { toDisplay } from "../../constants/categories";
-
-function useFoodSummary(committeeId: string | null) {
-  const [summary, setSummary] = useState<Summary | null>(null)
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-  const apiFetch = useApi();
-  
-  const fetchSummary = useCallback(async () => {
-    if (committeeId == null){
-        return;
-    }
-    try {
-      setLoading(true);
-      const response = await apiFetch(`${API_URL}/mealSummary?committeeId=${committeeId}`);
-      const summary = await response.json();
-      setSummary(summary.success);
-      setLoading(false);
-      } 
-    catch (err: any) {
-      console.error("Error fetching the meal summary:", err);
-      setError(err);
-      setLoading(false);
-    }
-  }, [apiFetch, committeeId]);
-
-  useEffect(() => {
-    fetchSummary();
-  }, [fetchSummary]);
-  
-  return { summary, loading, error };
-}
+import { useFoodSummary } from "../../fetching/UseSummary";
 
 export default function FoodSummary(){
     const queryString = window.location.search;
