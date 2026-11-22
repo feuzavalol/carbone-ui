@@ -38,7 +38,6 @@ function DeletionButtonAndPopUp({form, alreadyExists, removeObject, setRemoveObj
                 let response;
                 try {
                     response = await onDeletion(createChangeItemRequest(removeObject.removedItem));
-                    console.log("response: ", response);
                     changeRemoveObject("removedItem", null);
                     setIsOpen(false);
                     if (response.success != null){

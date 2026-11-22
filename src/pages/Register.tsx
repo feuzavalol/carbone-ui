@@ -112,7 +112,7 @@ export function RegisterPage() {
   }
 
 
-  console.log(user);
+  // console.log(user);
   return (
     <div style={styles.page}>
       <div style={styles.card}>
@@ -158,6 +158,18 @@ export function RegisterPage() {
               minLength={8}
             />
           </label>
+          {/* <label style={styles.label}>
+            Confirmation du mot de passe
+            <input
+              style={styles.input}
+              name="password"
+              type="password"
+              value={user.password}
+              onChange={handleChange}
+              required
+              minLength={8}
+            />
+          </label> */}
 
           <label style={styles.label}>
             Rôle
@@ -172,12 +184,6 @@ export function RegisterPage() {
                   <option key={option} value={option}>{option}</option>
                 ))}
             </select>
-            {/* <Select
-                options={roleOptions}
-                value={role}
-                onChange={(newRole) => handleRoleSelect(newRole)}
-                required
-            /> */}
           </label>
           {isListeux && <label style={styles.label}>
             Association
@@ -192,12 +198,6 @@ export function RegisterPage() {
                 <option key={option} value={option}>{option}</option>
               ))}
             </select>
-            {/* <Select
-                options={committeeOptions}
-                value={committee}
-                onChange={(newCommittee) => handleCommitteeSelect(newCommittee)}
-                required
-            /> */}
           </label>
           }
           { needNumber && 
