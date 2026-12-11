@@ -1,33 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
-import { API_URL } from "../constants/url";
-import { useApi } from "./useApi";
+import type { UserDTO } from "../types/authTypes";
+import { EmptyAnswer, type BaseAnswer } from "../types/request";
+import { useFetch } from "./helper/useFetch";
 
-function useUserList() {
-  const apiFetch = useApi();
-  const [userList, setUserList] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<Error | null>(null);
-  
-  const fetchUsers = useCallback(async () => {
-    try {
-    setLoading(true);
-    const response = await apiFetch(`${API_URL}/users`);
-    const data = await response.json();
-    setUserList(data);
-    } catch (err) {
-    console.error("Error fetching committee:", err);
-    setError(err as Error);
-    } finally {
-    setLoading(false);
-    }
-  }, [apiFetch]);
-    
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
-  
-  return { userList, loading, error };
+function useUsers() {
+  const path = "/users";
+  const { data, loading, error } = useFetch<BaseAnswer<UserDTO[]>>(path, EmptyAnswer<[]>());
+
+  return { users: data.success || [], loading, error}
 };
 
 
-export { useUserList }
+export { useUsers }

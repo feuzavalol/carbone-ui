@@ -20,6 +20,8 @@ import FoodDetails from "./pages/database/FoodDetails"
 import GoodDatabase from "./pages/database/GoodDatabase"
 import GoodDetails from "./pages/database/GoodDetails"
 import TransportSummary from "./pages/summary/TransportSummary"
+import CommitteePage from "./pages/Committee"
+import UsersPage from "./pages/Users"
 
 function App() {
   return (
@@ -50,6 +52,8 @@ function App() {
             <Route path="/db/goods" element={<GoodDatabase />} />
             <Route path="/db/goods/details" element={<GoodDetails />} />
             <Route path="/db/goods/create" element={<GoodDetails />} />
+            <Route path="/committees" element={<CommitteePage />} />
+            <Route path="/users" element={<UsersPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -50,4 +50,16 @@ function MissingToken({token}:{token: string | null}){
   return null;
 }
 
-export { AsyncBoundary, useAsyncStatus, MissingToken, MissingTokenMessage }
+function MissingAdminTokenMessage() {
+  const { goTo } = useRouteChange();
+  return (
+    <div>
+      Vous devez être connecté en tant qu'administrateur.ice pour faire cette action.
+      <br />Veuillez vous reconnecter.
+      <br />
+      <button onClick={() => goTo("/home")}>Accueil</button>
+    </div>
+  )
+}
+
+export { AsyncBoundary, useAsyncStatus, MissingToken, MissingTokenMessage, MissingAdminTokenMessage }

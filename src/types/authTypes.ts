@@ -54,6 +54,13 @@ const emptyUser = {
   year: 2026 // TODO: change to be dynamically picked
 }
 
+type UserDTO = {
+  username: string,
+  role: Role,
+  active: boolean
+}
+
 export type { DecodedToken, AuthUser, AuthContextValue }
 export type { User, FilledUser }
 export { emptyUser }
+export type { UserDTO }

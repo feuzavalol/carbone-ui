@@ -9,6 +9,12 @@ function Dashboard() {
       <li><NavLink to="/listeByYear">Listes/Assos</NavLink></li>
       <li><NavLink to="/db">Database</NavLink></li>
     </>;
+    const adminDashboard = 
+    <>
+      <li><NavLink to="/register">Add user</NavLink></li>
+      <li><NavLink to="/committees">Assos</NavLink></li>
+      <li><NavLink to="/users">Users</NavLink></li>
+    </>
   return (
     <>
       <div className="dashboard">
@@ -19,7 +25,7 @@ function Dashboard() {
             isConnected() && 
               mainDashboard
             }
-            { isAdmin() && <li><NavLink to="/register">Add user</NavLink></li> }
+            { isAdmin() && adminDashboard }
             { !isConnected() && <li><NavLink to="/login">Se connecter</NavLink></li> }
           </ul>
         </nav>
