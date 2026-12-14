@@ -20,6 +20,7 @@ import FoodDetails from "./pages/database/FoodDetails"
 import GoodDatabase from "./pages/database/GoodDatabase"
 import GoodDetails from "./pages/database/GoodDetails"
 import TransportSummary from "./pages/summary/TransportSummary"
+import Upload from "./pages/UploadUsers"
 
 function App() {
   return (
@@ -50,6 +51,7 @@ function App() {
             <Route path="/db/goods" element={<GoodDatabase />} />
             <Route path="/db/goods/details" element={<GoodDetails />} />
             <Route path="/db/goods/create" element={<GoodDetails />} />
+            <Route path="/upload-test" element={<Upload />}/>
           </Route>
         </Routes>
       </BrowserRouter>

@@ -8,6 +8,7 @@ function Dashboard() {
       <li><NavLink to="/home">Accueil</NavLink></li>
       <li><NavLink to="/listeByYear">Listes/Assos</NavLink></li>
       <li><NavLink to="/db">Database</NavLink></li>
+      <li><NavLink to="/upload-test">Upload</NavLink></li>
     </>;
   return (
     <>

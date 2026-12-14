@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { API_URL } from "../constants/url";
-import { useApi } from "./useApi";
+import { useApi } from "./helper/useApi";
+import { useMutation } from "./helper/useMutation";
 
 function useUserList() {
   const apiFetch = useApi();
@@ -29,5 +30,7 @@ function useUserList() {
   return { userList, loading, error };
 };
 
+const useCreateUserList = () => useMutation("/auth/upload");
 
-export { useUserList }
+
+export { useUserList, useCreateUserList }
