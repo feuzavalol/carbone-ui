@@ -39,7 +39,7 @@ function useRoles(year: string | number | null){
 }
 
 function useCommitteeCategories(year: string | number | null){
-  const path = year ? buildPath("/categories", { year }) : null;
+  const path = year ? buildPath("/committeeCategories", { year }) : null;
   const { data, loading, error } = useFetch<BaseAnswer<string[]>>(path, EmptyAnswer<[]>());  
   return { categories: data.success || [], loadingCategories: loading, errorCategories: error };
 }
