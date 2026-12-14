@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../../auth/AuthContext";
+import { isAdmin, useAuth } from "../../auth/AuthContext";
 import { useRouteChange } from "../../components/helper/onRouteChange";
 import { MissingTokenMessage, useAsyncStatus } from "../../fetching/helper/ErrorHandling";
 import { useGoodList } from "../../fetching/UseGood";
@@ -13,6 +13,7 @@ export default function GoodDatabase(){
     
     const { token } = useAuth();
     if (token == null) return <MissingTokenMessage />;
+    const userIsAdmin = isAdmin();
 
     const [search, setSearch] = useState('');
 
@@ -33,7 +34,7 @@ export default function GoodDatabase(){
                 onChange={(e) => setSearch(e.target.value)}
                 />
             </label>
-            <button onClick={() => goTo("/db/goods/create")}>Créer un nouveau bien</button>
+            { userIsAdmin && <button onClick={() => goTo("/db/goods/create")}>Créer un nouveau bien</button> }
             <GoodGrid goods={goodList.filter((item: CompleteGood) => {
                 return search.toLowerCase() === '' ? item : item.name.toLowerCase().includes(search);
             })}/>   

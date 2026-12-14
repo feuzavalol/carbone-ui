@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../../auth/AuthContext";
+import { isAdmin, useAuth } from "../../auth/AuthContext";
 import { MissingTokenMessage, useAsyncStatus } from "../../fetching/helper/ErrorHandling";
 import { useFoodList } from "../../fetching/UseFood";
 import { FoodGrid } from "../../components/DatabaseCard";
@@ -13,6 +13,7 @@ export default function FoodDatabase(){
     
     const { token } = useAuth();
     if (token == null) return <MissingTokenMessage />;
+    const userIsAdmin = isAdmin();
 
     const [search, setSearch] = useState('');
 
@@ -32,7 +33,7 @@ export default function FoodDatabase(){
                 onChange={(e) => setSearch(e.target.value)}
                 />
             </label>
-            <button onClick={() => goTo("/db/food/create")}>Créer un nouvel aliment ou boisson</button>
+            { userIsAdmin && <button onClick={() => goTo("/db/food/create")}>Créer un nouvel aliment ou boisson</button> }
             <FoodGrid foods={foodList.filter((item: CompleteFood) => {
                 return search.toLowerCase() === '' ? item : item.name.toLowerCase().includes(search);
             })}/>   
