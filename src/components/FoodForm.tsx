@@ -5,6 +5,7 @@ import { useRemoveFood } from "../fetching/UseFood";
 import { DeletionButtonAndPopUp, type ItemOrNull, type RemoveWrapper } from "./DeletionPopUp";
 import type { CompleteFood } from "../types/foodTypes";
 import "./style/FoodForm.css";
+import { isAdmin } from "../auth/AuthContext";
 
 type ErrorsObject = {
   name: string,
@@ -76,6 +77,8 @@ export default function FoodForm({
   previousPage
 }: 
 {item: CompleteFood, unitOptions: string[], foodGroupOptions: string[], subFoodGroupOptions: string[], alreadyExists: boolean, onSubmit: (updatedItem: CompleteFood, isRemoving: boolean) => void, previousPage: string}) {
+  const readOnly = !isAdmin();
+
   const { goTo } = useRouteChange();
   const { mutate: removeFood } = useRemoveFood();
 
@@ -108,6 +111,7 @@ export default function FoodForm({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (readOnly) return;
     const result = validate();
     if (!result.isValid){
       setErrors(result.errors);
@@ -133,134 +137,136 @@ export default function FoodForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="food-form">
-      <Field label="Name" error={errors.name}>
-        <input
-          name="name"
-          value={form.name}
-          onChange={handleChange}
-          className={inputClass(errors.name)}
-        />
-      </Field>
-
-      <div className="food-form__row">
-        <Field label="Cost per unit" error={errors.costPerUnit}>
+      <fieldset disabled={readOnly} className="food-form__fieldset">
+        <Field label="Name" error={errors.name}>
           <input
-            name="costPerUnit"
-            type="number"
-            step={0.1}
-            min="0"
-            value={form.costPerUnit}
+            name="name"
+            value={form.name}
             onChange={handleChange}
-            className={inputClass(errors.costPerUnit)}
+            className={inputClass(errors.name)}
           />
         </Field>
 
-        <Field label="Unit" error={errors.unit}>
-          <select
-            name="unit"
-            value={form.unit}
+        <div className="food-form__row">
+          <Field label="Cost per unit" error={errors.costPerUnit}>
+            <input
+              name="costPerUnit"
+              type="number"
+              step={0.1}
+              min="0"
+              value={form.costPerUnit}
+              onChange={handleChange}
+              className={inputClass(errors.costPerUnit)}
+            />
+          </Field>
+
+          <Field label="Unit" error={errors.unit}>
+            <select
+              name="unit"
+              value={form.unit}
+              onChange={handleChange}
+              className={inputClass(errors.unit)}
+            >
+              {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
+              {!unitOptions.includes(form.unit) && (
+                <option value={form.unit}>{form.unit || "Choisissez une unité"}</option>
+              )}
+              {unitOptions.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        <div className="food-form__row">
+        <Field label="Food group" error={errors.foodGroup}>
+            <select
+              name="foodGroup"
+              value={form.foodGroup}
+              onChange={handleChange}
+              className="food-form__input"
+            >
+              {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
+              {!foodGroupOptions.includes(form.foodGroup) && (
+                <option value={form.foodGroup}>{form.foodGroup || "Choisissez une catégorie"}</option>
+              )}
+              {foodGroupOptions.map((fg) => (
+                <option key={fg} value={fg}>
+                  {fg}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field label="Sub food group" error={errors.subFoodGroup}>
+            <select
+              name="subFoodGroup"
+              value={form.subFoodGroup}
+              onChange={handleChange}
+              className="food-form__input"
+            >
+              {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
+              {!subFoodGroupOptions.includes(form.subFoodGroup) && (
+                <option value={form.subFoodGroup}>{form.subFoodGroup || "Choisissez une sous-catégorie"}</option>
+              )}
+              {subFoodGroupOptions.map((sfg) => (
+                <option key={sfg} value={sfg}>
+                  {sfg}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        <Field label="Source" error={errors.source}>
+          <textarea
+            name="source"
+            rows={3}
+            value={form.source || ""}
+            required
             onChange={handleChange}
-            className={inputClass(errors.unit)}
-          >
-            {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
-            {!unitOptions.includes(form.unit) && (
-              <option value={form.unit}>{form.unit || "Choisissez une unité"}</option>
-            )}
-            {unitOptions.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
+            className="food-form__input food-form__textarea"
+          />
         </Field>
-      </div>
 
-      <div className="food-form__row">
-      <Field label="Food group" error={errors.foodGroup}>
-          <select
-            name="foodGroup"
-            value={form.foodGroup}
+        <Field label="Détails">
+          <textarea
+            name="details"
+            rows={2}
+            value={form.details || ""}
             onChange={handleChange}
-            className="food-form__input"
-          >
-            {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
-            {!foodGroupOptions.includes(form.foodGroup) && (
-              <option value={form.foodGroup}>{form.foodGroup || "Choisissez une catégorie"}</option>
-            )}
-            {foodGroupOptions.map((fg) => (
-              <option key={fg} value={fg}>
-                {fg}
-              </option>
-            ))}
-          </select>
+            className="food-form__input food-form__textarea"
+          />
         </Field>
-
-        <Field label="Sub food group" error={errors.subFoodGroup}>
-          <select
-            name="subFoodGroup"
-            value={form.subFoodGroup}
-            onChange={handleChange}
-            className="food-form__input"
+        
+        <div className="food-form__actions">
+          <DeletionButtonAndPopUp 
+            alreadyExists={alreadyExists}
+            removeObject={removeObject}
+            form={form}
+            setRemoveObject={setRemoveObject}
+            onDeletion={removeFood}
+            afterDeletion={handleRemoveItem}
+          />
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={!hasChanged}
+            className="food-form__button food-form__button--secondary"
           >
-            {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
-            {!subFoodGroupOptions.includes(form.subFoodGroup) && (
-              <option value={form.subFoodGroup}>{form.subFoodGroup || "Choisissez une sous-catégorie"}</option>
-            )}
-            {subFoodGroupOptions.map((sfg) => (
-              <option key={sfg} value={sfg}>
-                {sfg}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-
-      <Field label="Source" error={errors.source}>
-        <textarea
-          name="source"
-          rows={3}
-          value={form.source || ""}
-          required
-          onChange={handleChange}
-          className="food-form__input food-form__textarea"
-        />
-      </Field>
-
-      <Field label="Détails">
-        <textarea
-          name="details"
-          rows={2}
-          value={form.details || ""}
-          onChange={handleChange}
-          className="food-form__input food-form__textarea"
-        />
-      </Field>
-      
-      <div className="food-form__actions">
-        <DeletionButtonAndPopUp 
-          alreadyExists={alreadyExists}
-          removeObject={removeObject}
-          form={form}
-          setRemoveObject={setRemoveObject}
-          onDeletion={removeFood}
-          afterDeletion={handleRemoveItem}
-        />
-        <button
-          type="button"
-          onClick={handleReset}
-          disabled={!hasChanged}
-          className="food-form__button food-form__button--secondary"
-        >
-          Discard changes
-        </button>
-        <button
-          type="submit"
-          disabled={!hasChanged}
-          className="food-form__button food-form__button--primary"
-        >
-          Save changes
-        </button>
-      </div>
+            Discard changes
+          </button>
+          <button
+            type="submit"
+            disabled={!hasChanged}
+            className="food-form__button food-form__button--primary"
+          >
+            Save changes
+          </button>
+        </div>
+      </fieldset>
     </form>
   );
 }

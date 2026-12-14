@@ -5,6 +5,7 @@ import { DeletionButtonAndPopUp, type ItemOrNull, type RemoveWrapper } from "./D
 import { useRemoveGood } from "../fetching/UseGood";
 import { useRouteChange } from "./helper/onRouteChange";
 import "./style/FoodForm.css";
+import { isAdmin } from "../auth/AuthContext";
 
 type ErrorsObject = {
   name: string,
@@ -95,6 +96,8 @@ export default function GoodForm({
     previousPage
 }: 
 {item: CompleteGood, expectedUnitOptions: string[], categoryOptions: string[], onSubmit: (updatedItem: CompleteGood) => void, alreadyExists: boolean, previousPage: string}) {
+  const readOnly = !isAdmin();
+  
   const { mutate: removeGood } = useRemoveGood();
   const { goTo } = useRouteChange();
 
@@ -134,6 +137,7 @@ export default function GoodForm({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (readOnly) return;
     const result = validate();
     if (!result.isValid){
       setErrors(result.errors);
@@ -158,145 +162,147 @@ export default function GoodForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="food-form">
-      <Field label="Name" error={errors.name}>
-        <input
-          name="name"
-          disabled={alreadyExists}
-          value={form.name}
-          onChange={handleChange}
-          className={inputClass(errors.name)}
-        />
-      </Field>
-
-      <Field label="Catégorie" error={errors.category}>
-          <select
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-            className={inputClass(errors.category)}
-          >
-            {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
-            {!categoryOptions.includes(form.category) && (
-              <option value={form.category}>{form.category || "choisissez une unité"}</option>
-            )}
-            {categoryOptions.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
-      </Field>
-
-      <Field label="Unité attendue" error={errors.expectedUnit}>
-          <select
-            name="expectedUnit"
-            disabled={alreadyExists}
-            value={form.expectedUnit}
-            onChange={handleChange}
-            className={inputClass(errors.expectedUnit)}
-          >
-            {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
-            {!expectedUnitOptions.includes(form.expectedUnit) && (
-              <option value={form.expectedUnit}>{form.expectedUnit || "choisissez une unité"}</option>
-            )}
-            {expectedUnitOptions.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
-      </Field>
-
-      <div className="food-form__row">
-        <Field label="Cost per unit" error={errors.costPerUnit}>
+      <fieldset disabled={readOnly} className="food-form__fieldset">
+        <Field label="Name" error={errors.name}>
           <input
-            name="costPerUnit"
-            type="number"
-            step={0.1}
-            min="0"
-            value={form.costPerUnit}
+            name="name"
+            disabled={alreadyExists}
+            value={form.name}
             onChange={handleChange}
-            className={inputClass(errors.costPerUnit)}
+            className={inputClass(errors.name)}
           />
         </Field>
 
-        <Field label="Unit" error={errors.unit}>
-          <select
-            name="unit"
-            disabled={alreadyExists}
-            value={form.unit}
-            onChange={handleChange}
-            className={inputClass(errors.unit)}
-          >
-            {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
-            {!unitOptions.includes(form.unit) && (
-              <option value={form.unit}>{form.unit || "Select a unit"}</option>
-            )}
-            {unitOptions.map((u) => (
-              <option key={u} value={u}>
-                {u}
-              </option>
-            ))}
-          </select>
+        <Field label="Catégorie" error={errors.category}>
+            <select
+              name="category"
+              value={form.category}
+              onChange={handleChange}
+              className={inputClass(errors.category)}
+            >
+              {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
+              {!categoryOptions.includes(form.category) && (
+                <option value={form.category}>{form.category || "choisissez une unité"}</option>
+              )}
+              {categoryOptions.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
         </Field>
-      </div>
 
-      <Field label="Source" error={errors.source}>
-        <textarea
-          name="source"
-          rows={3}
-          value={form.source}
-          required
-          onChange={handleChange}
-          className="food-form__input food-form__textarea"
-        />
-      </Field>
+        <Field label="Unité attendue" error={errors.expectedUnit}>
+            <select
+              name="expectedUnit"
+              disabled={alreadyExists}
+              value={form.expectedUnit}
+              onChange={handleChange}
+              className={inputClass(errors.expectedUnit)}
+            >
+              {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
+              {!expectedUnitOptions.includes(form.expectedUnit) && (
+                <option value={form.expectedUnit}>{form.expectedUnit || "choisissez une unité"}</option>
+              )}
+              {expectedUnitOptions.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+        </Field>
 
-      <Field label="Détails">
-        <textarea
-          name="details"
-          rows={2}
-          value={form.details}
-          onChange={handleChange}
-          className="food-form__input food-form__textarea"
-        />
-      </Field>
+        <div className="food-form__row">
+          <Field label="Cost per unit" error={errors.costPerUnit}>
+            <input
+              name="costPerUnit"
+              type="number"
+              step={0.1}
+              min="0"
+              value={form.costPerUnit}
+              onChange={handleChange}
+              className={inputClass(errors.costPerUnit)}
+            />
+          </Field>
 
-      <Field label="Commentaire">
-        <textarea
-          name="comments"
-          rows={2}
-          value={form.comments}
-          onChange={handleChange}
-          className="food-form__input food-form__textarea"
-        />
-      </Field>
+          <Field label="Unit" error={errors.unit}>
+            <select
+              name="unit"
+              disabled={alreadyExists}
+              value={form.unit}
+              onChange={handleChange}
+              className={inputClass(errors.unit)}
+            >
+              {/* Keep an out-of-pool existing value visible so it isn't silently lost */}
+              {!unitOptions.includes(form.unit) && (
+                <option value={form.unit}>{form.unit || "Select a unit"}</option>
+              )}
+              {unitOptions.map((u) => (
+                <option key={u} value={u}>
+                  {u}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
 
-      <div className="food-form__actions">
-        <DeletionButtonAndPopUp 
-          alreadyExists={alreadyExists}
-          removeObject={removeObject}
-          form={form}
-          setRemoveObject={setRemoveObject}
-          onDeletion={removeGood}
-          afterDeletion={handleRemoveItem}
-        />
-        <button
-          type="button"
-          onClick={handleReset}
-          disabled={!hasChanged}
-          className="food-form__button food-form__button--secondary"
-        >
-          Discard changes
-        </button>
-        <button
-          type="submit"
-          disabled={!hasChanged}
-          className="food-form__button food-form__button--primary"
-        >
-          Save changes
-        </button>
-      </div>
+        <Field label="Source" error={errors.source}>
+          <textarea
+            name="source"
+            rows={3}
+            value={form.source}
+            required
+            onChange={handleChange}
+            className="food-form__input food-form__textarea"
+          />
+        </Field>
+
+        <Field label="Détails">
+          <textarea
+            name="details"
+            rows={2}
+            value={form.details}
+            onChange={handleChange}
+            className="food-form__input food-form__textarea"
+          />
+        </Field>
+
+        <Field label="Commentaire">
+          <textarea
+            name="comments"
+            rows={2}
+            value={form.comments}
+            onChange={handleChange}
+            className="food-form__input food-form__textarea"
+          />
+        </Field>
+
+        <div className="food-form__actions">
+          <DeletionButtonAndPopUp 
+            alreadyExists={alreadyExists}
+            removeObject={removeObject}
+            form={form}
+            setRemoveObject={setRemoveObject}
+            onDeletion={removeGood}
+            afterDeletion={handleRemoveItem}
+          />
+          <button
+            type="button"
+            onClick={handleReset}
+            disabled={!hasChanged}
+            className="food-form__button food-form__button--secondary"
+          >
+            Discard changes
+          </button>
+          <button
+            type="submit"
+            disabled={!hasChanged}
+            className="food-form__button food-form__button--primary"
+          >
+            Save changes
+          </button>
+        </div>
+      </fieldset>
     </form>
   );
 }
