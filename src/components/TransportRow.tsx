@@ -1,23 +1,34 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { TransportRowProps } from "../types/transportTypes";
-import { fetchTransportCarbonValue } from "../fetching/useCarbon";
+import { useCarbon } from "../fetching/useCarbon";
 import "./style/TransportRow.css";
 
 
 export default function TransportRow({ transport }: TransportRowProps) {
-  const [distance, setDistance] = useState<number | string>(transport.distance);
+  const [distance, setDistance] = useState<number>(transport.distance || 0);
   const [carbonValue, setCarbonValue] = useState<number | null>(transport.co2Value);
+  const latestRequest = useRef(0);
+  const { fetchTransportCarbonValue } = useCarbon();
+
 
   async function handleDistanceChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const dist = e.target.value === "" ? "" : parseFloat(e.target.value);
-    setDistance(dist);
-    transport.distance = dist;
-    if (dist !== "" && dist > 0) {
-      const result = await fetchTransportCarbonValue(transport.transportId, dist);
-      setCarbonValue(result);
-      transport.co2Value = result;
-    } else {
-      setCarbonValue(null);
+    const newDist = e.target.value === "" ? 0 : parseFloat(e.target.value);
+    if (newDist === distance) return;
+
+    setDistance(newDist);
+    transport.distance = newDist;
+
+    const requestId = ++latestRequest.current;
+    try {
+      // Pass newDist: `distance` still holds the old value during this render
+      const value = await fetchTransportCarbonValue(transport.transportId, newDist);
+      if (requestId !== latestRequest.current) return; // a newer keystroke won
+      setCarbonValue(value);
+      transport.co2Value = value;
+    } catch (error) {
+      console.error("Failed to fetch carbon value:", error);
+      console.log(transport.transportId, newDist)
+      if (requestId === latestRequest.current) setCarbonValue(null);
     }
   }
 

@@ -1,18 +1,20 @@
-// import { useState, useCallback, useEffect } from "react";
 import { API_URL } from "../constants/url";
-// import { useApi } from "./useApi";
+import { EmptyCarbonResponse, type CarbonResponse } from "../types/Answers/carbonResponse";
+import { useApi } from "./helper/useApi";
+import { useFetch } from "./helper/useFetch";
+import { useCallback } from "react";
 
 function getUrl(category: string, objectId: string, value: number){
   let url: string;
   switch (category){
     case "transport":
-      url = `${API_URL}/transportCarbon?transportId=${objectId}&distance=${value}`;
+      url = `/transportCarbon?objectId=${objectId}&distance=${value}`;
       break;
     case "food":
-      url = `${API_URL}/foodCarbon?foodId=${objectId}&quantity=${value}`;
+      url = `/foodCarbon?objectId=${objectId}&quantity=${value}`;
       break;
     case "good":
-      url = `${API_URL}/goodCarbon?goodId=${objectId}&quantity=${value}`;
+      url = `/goodCarbon?objectId=${objectId}&quantity=${value}`;
       break;
     default:
       throw new Error("This category cannot be fetched yet");
@@ -20,30 +22,44 @@ function getUrl(category: string, objectId: string, value: number){
   return url;
 }
 
-async function fetchCarbonValue(category: string, objectId: string, value: number, token: string): Promise<number> {
-  const url = getUrl(category, objectId, value);
-  const response = await fetch(url,
-    {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-    });
-  const data = await response.json();
-  return data.carbon_value;
+function useCarbonValue(category: string, objectId: string, value: number) {
+  const path = getUrl(category,objectId,value);
+  const { data, loading, error, refetch } = useFetch<CarbonResponse | null>(path, null);
+  
+  return { carbonResponse: data || EmptyCarbonResponse(), loading, error, refetch };
 }
 
-async function fetchFoodCarbonValue(foodId: string, quantity: number, token: string): Promise<number> {
-  return fetchCarbonValue("food",foodId,quantity,token);
+function useCarbon() {
+  const apiFetch = useApi(); // hook: called while the component renders
+
+  const fetchCarbonValue = useCallback(
+    async (category: string, objectId: string, value: number) => {
+      const path = getUrl(category, objectId, value);
+      const response = await apiFetch(`${API_URL}${path}`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const text = await response.text();
+      const json: CarbonResponse = JSON.parse(text);
+      return json.carbon_value;
+    },
+    [apiFetch]
+  );
+
+  const fetchFoodCarbonValue = useCallback(
+    (foodId: string, quantity: number) => fetchCarbonValue("food", foodId, quantity),
+    [fetchCarbonValue]
+  );
+
+  const fetchTransportCarbonValue = useCallback(
+    (transportId: string, distance: number) => fetchCarbonValue("transport", transportId, distance),
+    [fetchCarbonValue]
+  );
+
+  const fetchGoodCarbonValue = useCallback(
+    (goodId: string, quantity: number) => fetchCarbonValue("good", goodId, quantity),
+    [fetchCarbonValue]
+  );
+
+  return { fetchFoodCarbonValue, fetchTransportCarbonValue, fetchGoodCarbonValue };
 }
 
-async function fetchTransportCarbonValue(transportId: string, distance: number, token: string): Promise<number> {
-  return fetchCarbonValue("transport",transportId,distance,token);
-}
-
-async function fetchGoodCarbonValue(goodId: string, quantity: number, token: string): Promise<number> {
-  return fetchCarbonValue("good",goodId,quantity,token);
-}
-
-export { fetchFoodCarbonValue, fetchTransportCarbonValue, fetchGoodCarbonValue }
+export { useCarbon, useCarbonValue }

@@ -1,17 +1,19 @@
 import { memo } from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { useAsyncStatus } from "../fetching/helper/ErrorHandling";
 import { ObjectSearchableDropdown } from "./Dropdown";
 import { useFood } from "../fetching/UseFood"
 import type { FoodRowProps, Food } from "../types/foodTypes"
-import { fetchFoodCarbonValue } from "../fetching/useCarbon";
+import { useCarbon } from "../fetching/useCarbon";
 import "./style/Row.css";
 
 function FoodRow({ foods, data, onChange }: FoodRowProps) {
   const { id, foodId, name, categoryId, quantity, co2Value } = data;
   const [ selectedFood, setSelectedFood ] = useState<Food | null>(null);
   const { token } = useAuth();
+  const { fetchFoodCarbonValue } = useCarbon();
+  const latestRequest = useRef(0);
 
   // Fetch food if the row is filled, i.e. the foodId != null
   const { food, loading, error } = useFood(foodId || null);
@@ -27,24 +29,37 @@ function FoodRow({ foods, data, onChange }: FoodRowProps) {
   if (token == null){
     return <div>You're not logged in correctly...</div>
   }
-  const safeToken: string = token;
   
 
   async function handleFoodSelect(food: Food) {
+    const requestId = ++latestRequest.current;
     setSelectedFood(food);
     onChange({ name: food.name, foodId: food.id, co2Value: null });
     if (quantity !== "" && quantity > 0) {
-      const result = await fetchFoodCarbonValue(food.id, quantity, safeToken);
-      onChange({ co2Value: result });
+      try {
+        const result = await fetchFoodCarbonValue(food.id, quantity);
+        if (requestId !== latestRequest.current) return; // a newer request won
+        onChange({ co2Value: result });
+      } catch (error) {
+        console.error("Failed to fetch carbon value:", error);
+        if (requestId === latestRequest.current) onChange({ co2Value: null });
+      }
     }
   }
 
   async function handleQuantityChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const requestId = ++latestRequest.current;
     const qty = e.target.value === "" ? "" : parseFloat(e.target.value);
     onChange({ quantity: qty });
     if (foodId && qty !== "" && qty > 0) {
-      const result = await fetchFoodCarbonValue(foodId, qty, safeToken);
-      onChange({ co2Value: result });
+      try {
+        const result = await fetchFoodCarbonValue(foodId, qty);
+        if (requestId !== latestRequest.current) return; // a newer request won
+        onChange({ co2Value: result });
+      } catch (error) {
+        console.error("Failed to fetch carbon value:", error);
+        if (requestId === latestRequest.current) onChange({ co2Value: null });
+      }
     } else {
       onChange({ co2Value: null });
     }
